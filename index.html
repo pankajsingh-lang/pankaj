@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Wiom_Device Return_End_2_End</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pk1:#ff2d7a;--pk2:#ff6ba8;--pk3:#ffb3d1;--pk5:#fff0f6;
+  --bg:#fff5f9;--surface:#fff;--surface2:#fff0f6;
+  --text:#1a0a0f;--text2:#7a3a52;--text3:#c490a8;
+  --border:rgba(255,45,122,.12);--border2:rgba(255,45,122,.25);
+  --green:#12b76a;--amber:#f59e0b;--blue:#2878e0;--red:#e53e3e;--purple:#7c3aed;
+  --r:10px;--rl:16px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+.topbar{background:linear-gradient(135deg,#ff2d7a,#ff6ba8);height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:99;box-shadow:0 2px 20px rgba(255,45,122,.3)}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#fff;text-decoration:none}
+.brand-logo{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--pk1)}
+.brand span{opacity:.8;font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.sheet-link{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:rgba(255,255,255,.9);background:rgba(255,255,255,.18);padding:6px 14px;border-radius:999px;text-decoration:none;border:1px solid rgba(255,255,255,.25);transition:background .15s}
+.sheet-link:hover{background:rgba(255,255,255,.28)}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.9)}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.dot.ok{background:#a8ffcc}.dot.loading{background:#ffe08a}.dot.err{background:#ffa8a8}
+.nav{background:var(--surface);border-bottom:2px solid var(--border);display:flex;padding:0 2rem;box-shadow:0 2px 8px rgba(255,45,122,.06)}
+.nav-btn{font-family:inherit;font-size:13px;font-weight:600;padding:13px 22px;border:none;background:transparent;color:var(--text3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.nav-btn.active{color:var(--pk1);border-bottom-color:var(--pk1)}
+.page{display:none}.page.active{display:block}
+.wrap{max-width:1280px;margin:0 auto;padding:2rem 1.5rem}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:2rem}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.page-sub{font-size:13px;color:var(--text3);margin-top:4px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toggle-group{display:flex;gap:2px;background:var(--pk5);border-radius:10px;padding:4px;border:1px solid var(--border)}
+.tbtn{font-family:inherit;font-size:12px;font-weight:600;padding:6px 16px;border-radius:8px;border:none;background:transparent;color:var(--text3);cursor:pointer;transition:all .15s}
+.tbtn.active{background:var(--pk1);color:#fff;box-shadow:0 2px 8px rgba(255,45,122,.35)}
+.rbtn{font-family:inherit;font-size:12px;font-weight:600;color:var(--pk1);background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:7px 14px;cursor:pointer}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:1.75rem}
+.kpi{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:1.25rem 1.5rem;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pk1),var(--pk3))}
+.kpi-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+.kpi-val{font-size:32px;font-weight:700;letter-spacing:-1.5px;line-height:1;margin-bottom:5px}
+.kpi-sub{font-size:12px;color:var(--text3);font-weight:500}
+.kpi-icon{position:absolute;top:1.1rem;right:1.25rem;font-size:22px;opacity:.15}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:1.5rem}
+.card-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:1.1rem;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';display:inline-block;width:3px;height:12px;background:var(--pk1);border-radius:2px}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.blbl{font-size:13px;color:var(--text);min-width:160px;flex-shrink:0;font-weight:500}
+.btrack{flex:1;background:var(--pk5);border-radius:999px;height:8px}
+.bfill{height:8px;border-radius:999px;transition:width .6s}
+.bval{font-size:13px;font-weight:700;min-width:56px;text-align:right;font-family:'DM Mono',monospace}
+.divider{border:none;border-top:1px solid var(--border);margin:.85rem 0}
+.chart-wrap{position:relative;height:180px;margin-top:1rem}
+.stat-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+.stat-lbl{font-size:13px;color:var(--text2);font-weight:500}
+.stat-val{font-size:14px;font-weight:700;font-family:'DM Mono',monospace}
+.search-row{display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-box{position:relative;flex:1;min-width:240px}
+.search-input{width:100%;font-family:inherit;font-size:14px;padding:11px 44px 11px 16px;border:2px solid var(--border2);border-radius:var(--rl);background:var(--surface);color:var(--text);outline:none;transition:border .15s;font-weight:500}
+.search-input:focus{border-color:var(--pk1);box-shadow:0 0 0 3px rgba(255,45,122,.1)}
+.search-input::placeholder{color:var(--text3)}
+.s-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.csv-btn{font-family:inherit;font-size:13px;font-weight:700;padding:11px 20px;background:linear-gradient(135deg,var(--pk1),var(--pk2));color:#fff;border:none;border-radius:var(--rl);cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(255,45,122,.3)}
+.sel{font-family:inherit;font-size:13px;padding:11px 14px;border:2px solid var(--border2);border-radius:var(--rl);background:var(--surface);color:var(--text);outline:none;cursor:pointer;font-weight:600}
+.tbl-wrap{overflow-x:auto;border-radius:var(--r);border:1.5px solid var(--border);max-height:65vh;overflow-y:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl thead{position:sticky;top:0;z-index:5}
+.tbl thead tr{background:linear-gradient(135deg,#ff2d7a,#ff6ba8)}
+.tbl th{text-align:left;font-size:11px;font-weight:700;color:#fff;padding:10px 12px;white-space:nowrap;letter-spacing:.4px}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:12.5px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--pk5)}
+.tbl tbody tr:nth-child(even) td{background:rgba(255,240,246,.4)}
+.tbl tbody tr:nth-child(even):hover td{background:var(--pk5)}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b-good{background:#dcfce7;color:#166534}.b-bad{background:#fee2e2;color:#991b1b}
+.b-pending{background:#fef3c7;color:#92400e}.b-done{background:#dbeafe;color:#1e40af}
+.b-default{background:var(--pk5);color:var(--text3)}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:1rem 0 0;flex-wrap:wrap;gap:8px}
+.pg-info{font-size:13px;color:var(--text3);font-weight:500}
+.pg-btns{display:flex;gap:4px}
+.pg-btn{font-family:inherit;font-size:12px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text2);cursor:pointer}
+.pg-btn:hover{border-color:var(--pk1);color:var(--pk1)}
+.pg-btn.active{background:var(--pk1);color:#fff;border-color:var(--pk1)}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.err-box{display:none;background:#fff5f5;border:1px solid #fcc;border-radius:var(--r);color:var(--red);padding:12px 16px;font-size:13px;margin-bottom:1rem}
+.skeleton{background:linear-gradient(90deg,var(--pk5) 25%,#fff 50%,var(--pk5) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;height:32px;margin-bottom:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.footer{text-align:right;font-size:11px;color:var(--text3);margin-top:1.5rem;padding-bottom:2rem}
+.cache-pill{display:inline-block;font-size:11px;font-weight:600;color:var(--pk1);background:var(--pk5);padding:2px 10px;border-radius:999px;margin-left:6px;border:1px solid var(--border2)}
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.device-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:12px}
+.device-card:hover{box-shadow:0 4px 20px rgba(255,45,122,.1)}
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3{grid-template-columns:1fr}
+  .wrap{padding:1rem}
+  .nav,.topbar{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="https://wiom.in" target="_blank">
+    <div class="brand-logo">W</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#fff">Wiom <span style="font-weight:400;opacity:.85;font-size:13px">| रिचार्ज-वाला घर का नेट</span></div>
+      <div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:500;margin-top:1px">Device Return End 2 End</div>
+    </div>
+  </a>
+  <div class="topbar-right">
+    <div class="live-badge"><span class="dot loading" id="dot"></span><span id="live-lbl">Loading...</span></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" id="nav-summary" onclick="switchPage('summary')">📊 Summary</button>
+  <button class="nav-btn" id="nav-data"    onclick="switchPage('data')">📋 Raw Data</button>
+  <button class="nav-btn" id="nav-search"  onclick="switchPage('search')">🔍 MAC Search</button>
+</div>
+
+<!-- SUMMARY -->
+<div class="page active" id="page-summary">
+  <div class="wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Device Returned Summary</div>
+        <div class="page-sub">Live from Google Sheet <span class="cache-pill" id="cache-lbl">⚡ Loading...</span></div>
+      </div>
+      <div class="controls">
+        <div class="toggle-group">
+          <button class="tbtn active" id="btn-all"    onclick="setView('all')">All</button>
+          <button class="tbtn"        id="btn-ont"    onclick="setView('ont')">ONT</button>
+          <button class="tbtn"        id="btn-router" onclick="setView('router')">Router</button>
+        </div>
+        <button class="rbtn" onclick="loadSummary()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="err-box" id="sum-err"></div>
+    <div id="sum-skeleton" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:1.75rem">
+      <div class="skeleton" style="height:100px"></div><div class="skeleton" style="height:100px"></div>
+      <div class="skeleton" style="height:100px"></div><div class="skeleton" style="height:100px"></div>
+    </div>
+    <div id="sum-content" style="display:none">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-icon">📦</div><div class="kpi-lbl">Returned to Receive</div><div class="kpi-val" id="k1">–</div><div class="kpi-sub">Total expected</div></div>
+        <div class="kpi"><div class="kpi-icon">✅</div><div class="kpi-lbl">Good Devices</div><div class="kpi-val" id="k2" style="color:var(--green)">–</div><div class="kpi-sub" id="k2s">–</div></div>
+        <div class="kpi"><div class="kpi-icon">⚠️</div><div class="kpi-lbl">Defective Devices</div><div class="kpi-val" id="k3" style="color:var(--pk1)">–</div><div class="kpi-sub" id="k3s">–</div></div>
+        <div class="kpi"><div class="kpi-icon">🔄</div><div class="kpi-lbl">RMA Completed</div><div class="kpi-val" id="k4" style="color:var(--blue)">–</div><div class="kpi-sub" id="k4s">–</div></div>
+        <div class="kpi"><div class="kpi-icon">📤</div><div class="kpi-lbl">Not Sent to Vendor</div><div class="kpi-val" id="k5" style="color:var(--amber)">–</div><div class="kpi-sub">Purchase RTN Doc missing</div></div>
+        <div class="kpi"><div class="kpi-icon">📥</div><div class="kpi-lbl">Not Received from Vendor</div><div class="kpi-val" id="k6" style="color:var(--red)">–</div><div class="kpi-sub">RMA not received back</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-title">Customer / Partner Split</div><div id="cp-bars"></div><div class="chart-wrap"><canvas id="cpChart"></canvas></div></div>
+        <div class="card"><div class="card-title">RMA Status</div><div id="rma-bars"></div><div class="chart-wrap"><canvas id="rmaChart"></canvas></div></div>
+      </div>
+      <div class="g3">
+        <div class="card"><div class="card-title">Vendor RMA Breakdown</div><div id="vendor-bars"></div></div>
+        <div class="card"><div class="card-title">RMA GRN Status</div><div id="grn-bars"></div></div>
+        <div class="card"><div class="card-title">Quick Stats</div><div id="quick-stats"></div></div>
+      </div>
+      <div class="card"><div class="card-title">Full Summary Table</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px" id="sum-tbl"></table></div></div>
+    </div>
+    <div class="footer" id="sum-footer"></div>
+  </div>
+</div>
+
+<!-- RAW DATA -->
+<div class="page" id="page-data">
+  <div class="wrap">
+    <div class="page-header">
+      <div><div class="page-title">Raw Data</div><div class="page-sub">Direct from Google Sheet — filter and download CSV</div></div>
+    </div>
+    <div class="search-row">
+      <div class="search-box"><input class="search-input" id="rawSearch" type="text" placeholder="Search any field..." oninput="filterRaw()"/><span class="s-icon">🔍</span></div>
+      <select class="sel" id="typeFilter" onchange="filterRaw()"><option value="">All Types</option><option value="ont">ONT</option><option value="router">Router</option></select>
+      <select class="sel" id="grnFilter"  onchange="filterRaw()"><option value="">All GRN</option><option value="good">Good</option><option value="rejected">Rejected</option></select>
+      <button class="csv-btn" onclick="downloadCSV()">⬇ CSV Download</button>
+    </div>
+    <div id="raw-status" style="font-size:13px;color:var(--text3);margin-bottom:10px;font-weight:500">📋 Click Raw Data tab to load...</div>
+    <div id="raw-spinner" style="display:none"><div class="skeleton"></div><div class="skeleton" style="height:20px;width:60%"></div></div>
+    <div class="tbl-wrap"><table class="tbl" id="raw-tbl"><thead><tr id="raw-head"></tr></thead><tbody id="raw-body"></tbody></table></div>
+    <div class="pagination" id="raw-pagination"></div>
+    <div class="footer" id="raw-footer"></div>
+  </div>
+</div>
+
+<!-- MAC SEARCH -->
+<div class="page" id="page-search">
+  <div class="wrap" style="max-width:900px">
+    <div class="page-header">
+      <div><div class="page-title">MAC / Device Search</div><div class="page-sub">Search by Device ID, MAC ID or Serial Number</div></div>
+    </div>
+    <div class="search-row">
+      <div class="search-box" style="flex:1">
+        <input class="search-input" id="macInput" type="text" placeholder="Enter MAC ID like 200C86, GX426..." autocomplete="off" oninput="onMacSearch(this.value)" style="font-size:15px;padding:13px 44px 13px 18px"/>
+        <span class="s-icon">🔍</span>
+      </div>
+      <button class="csv-btn" id="mac-csv-btn" style="display:none" onclick="downloadMacCSV()">⬇ CSV</button>
+    </div>
+    <div id="mac-status" style="font-size:13px;color:var(--text3);margin-bottom:1rem;font-weight:500"></div>
+    <div id="mac-spinner" style="display:none"><div class="skeleton"></div></div>
+    <div id="mac-results"></div>
+    <div class="footer" id="mac-footer"></div>
+  </div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxtx_yHZSm_9RbmLyv70Ne0pERvdrslYGckbMncZRGWqy8mz2tyMwKTMNyZafPkyYc8Qw/exec';
+
+// Fetch via Apps Script (works when hosted on same domain or Apps Script URL)
+async function apiFetch(url) {
+  // Try direct fetch first
+  try {
+    const res = await fetch(url, {redirect:'follow', mode:'cors'});
+    if (res.ok) return await res.json();
+  } catch(e) {}
+  // JSONP fallback
+  return new Promise((resolve, reject) => {
+    const cb = 'cb_' + Date.now();
+    const s = document.createElement('script');
+    window[cb] = d => { delete window[cb]; s.remove(); resolve(d); };
+    s.onerror = () => { delete window[cb]; s.remove(); reject(new Error('failed')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+const fmt = n => (n||0).toLocaleString('en-IN');
+const pct = (a,b) => b ? Math.round(a/b*100)+'%' : '0%';
+let cpC=null,rmaC=null,sumData={},curView='all';
+let allRawData=[],filteredData=[],dynHeaders=[],lastMacResults=[];
+let curPage=1;const PAGE_SIZE=50;
+
+function switchPage(p){
+  ['summary','data','search'].forEach(x=>{
+    document.getElementById('page-'+x).classList.toggle('active',x===p);
+    document.getElementById('nav-'+x).classList.toggle('active',x===p);
+  });
+  if(p==='data' && allRawData.length===0) loadRawData();
+}
+
+// ── SUMMARY ──
+function bar(lbl,val,total,color){
+  const p=total?Math.min(100,Math.round(val/total*100)):0;
+  return `<div class="brow"><span class="blbl">${lbl}</span><div class="btrack"><div class="bfill" style="width:${p}%;background:${color}"></div></div><span class="bval">${fmt(val)}</span></div>`;
+}
+
+function renderSummary(d){
+  document.getElementById('k1').textContent=fmt(d.returned);
+  document.getElementById('k2').textContent=fmt(d.goodDevices);
+  document.getElementById('k2s').textContent=pct(d.goodDevices,d.returned)+' of total';
+  document.getElementById('k3').textContent=fmt(d.defective);
+  document.getElementById('k3s').textContent=pct(d.defective,d.returned)+' of total';
+  document.getElementById('k4').textContent=fmt(d.rmaCompleted);
+  document.getElementById('k4s').textContent=pct(d.rmaCompleted,d.totalRMA||1)+' completion';
+  document.getElementById('k5').textContent=fmt(d.notSentToVendor||0);
+  document.getElementById('k6').textContent=fmt(d.notReceivedFromVendor||0);
+  const cpT=(d.customer+d.partner)||1,rT=(d.rmaCompleted+d.rmaPending)||1,vT=d.totalRMA||1,gT=(d.grnGood+d.grnRejected)||1;
+  document.getElementById('cp-bars').innerHTML=
+    bar('Customer-RA',  d.srcRa||0,      cpT,'var(--pk1)')+
+    bar('Customer-3PL', d.src3pl||0,     cpT,'var(--blue)')+
+    bar('Customer-NQT', d.srcNqt||0,     cpT,'var(--purple)')+
+    bar('Partner',      d.srcPartner||0, cpT,'var(--green)');
+  document.getElementById('rma-bars').innerHTML=bar('Completed',d.rmaCompleted,rT,'var(--green)')+bar('Pending',d.rmaPending,rT,'var(--amber)');
+  document.getElementById('vendor-bars').innerHTML=bar('Total RMA',d.totalRMA,vT,'var(--blue)')+bar('Good RMA',d.goodRMA,vT,'var(--green)')+bar('Defective RMA',d.defectiveRMA,vT,'var(--pk1)')+bar('Pending Vendor',d.rmaPendingVendor,vT,'var(--amber)');
+  document.getElementById('grn-bars').innerHTML=bar('Good – Ready',d.grnGood,gT,'var(--green)')+bar('Rejected',d.grnRejected,gT,'var(--pk1)');
+  document.getElementById('quick-stats').innerHTML=
+    `<div class="stat-row"><span class="stat-lbl">Total Received</span><span class="stat-val">${fmt(d.received||d.returned)}</span></div>
+    <div class="stat-row"><span class="stat-lbl">In Transit</span><span class="stat-val">${fmt(d.inTransit||0)}</span></div>
+    <div style="margin:8px 0 4px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">RMA Tracking</div>
+    <div class="stat-row" style="background:#dbeafe;border-radius:6px;padding:9px 8px"><span class="stat-lbl" style="color:#1e40af">📤 Sent to Vendor</span><span class="stat-val" style="color:#1e40af">${fmt(d.sentToVendor||0)}</span></div>
+    <div class="stat-row" style="background:#fff7ed;border-radius:6px;padding:9px 8px"><span class="stat-lbl" style="color:#c2410c">📦 RMA Pending</span><span class="stat-val" style="color:#c2410c">${fmt(d.notSentToVendor||0)}</span></div>
+    <div class="stat-row" style="background:#fee2e2;border-radius:6px;padding:9px 8px"><span class="stat-lbl" style="color:#be123c">⏳ RMA Received Pending</span><span class="stat-val" style="color:#be123c">${fmt(d.notReceivedFromVendor||0)}</span></div>
+    <div style="margin:8px 0 4px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Final Status</div>
+    <div class="stat-row" style="background:#dcfce7;border-radius:6px;padding:9px 8px"><span class="stat-lbl" style="color:#166534">✅ Ready to Ship</span><span class="stat-val" style="color:#166534">${fmt(d.readyToShip||0)}</span></div>
+    <div class="stat-row" style="background:#fef3c7;border-radius:6px;padding:9px 8px"><span class="stat-lbl" style="color:#92400e">⏳ Pending Disposal</span><span class="stat-val" style="color:#92400e">${fmt(d.pendingDisposal||0)}</span></div>
+    <div class="stat-row" style="background:#fef3c7;border-radius:6px;padding:9px 8px"><span class="stat-lbl" style="color:#92400e">🗑 Disposed</span><span class="stat-val" style="color:#92400e">${fmt(d.disposed||0)}</span></div>`;
+  if(cpC)cpC.destroy();
+  const ce=document.getElementById('cpChart');
+  if(ce)cpC=new Chart(ce,{type:'doughnut',data:{labels:['Customer','Partner'],datasets:[{data:[d.customer||0,d.partner||0],backgroundColor:['#ff2d7a','#12b76a'],borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{font:{size:12,family:'Plus Jakarta Sans'},padding:14,boxWidth:10,boxHeight:10}}}}});
+  if(rmaC)rmaC.destroy();
+  const re=document.getElementById('rmaChart');
+  if(re)rmaC=new Chart(re,{type:'doughnut',data:{labels:['Completed','Pending'],datasets:[{data:[d.rmaCompleted||0,d.rmaPending||0],backgroundColor:['#12b76a','#f59e0b'],borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{font:{size:12,family:'Plus Jakarta Sans'},padding:14,boxWidth:10,boxHeight:10}}}}});
+  const sc={'Returned':'var(--text3)','Customer/Partner':'var(--green)','Return GRN':'var(--pk1)','RMA Status':'var(--amber)','Vendor RMA':'var(--blue)','RMA GRN':'var(--pk2)','Dispose':'var(--text3)'};
+  const trows=[
+    ['Returned','Total Devices',d.returned],['Returned','In-Transit',d.inTransit||0],
+    ['Source','Customer-RA',d.srcRa||0],['Source','Customer-3PL',d.src3pl||0],
+    ['Source','Customer-NQT',d.srcNqt||0],['Source','Partner',d.srcPartner||0],
+    ['Return GRN','Good Devices',d.goodDevices],['Return GRN','Defective Devices',d.defective],
+    ['RMA Status','RMA Completed',d.rmaCompleted],['RMA Status','RMA Pending',d.rmaPending],
+    ['Vendor RMA','Total RMA Units',d.totalRMA],
+    ['Vendor RMA','📤 Sent to Vendor',d.sentToVendor||0],
+    ['Vendor RMA','📦 RMA Pending',d.notSentToVendor||0],
+    ['Vendor RMA','⏳ RMA Received Pending',d.notReceivedFromVendor||0],
+    ['Vendor RMA','Good RMA',d.goodRMA],['Vendor RMA','Defective RMA',d.defectiveRMA],
+    ['Vendor RMA','Pending with Vendor',d.rmaPendingVendor],
+    ['Final Status','✅ Ready to Ship',d.readyToShip||0],
+    ['Final Status','⏳ Pending Disposal',d.pendingDisposal||0],
+    ['Final Status','🗑 Disposed',d.disposed||0],
+    ['RMA GRN','Good – Ready',d.grnGood],['RMA GRN','Rejected',d.grnRejected],
+  ];
+  let html=`<thead><tr style="background:var(--pk5)"><th style="padding:9px 12px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:2px solid var(--border2)">Section</th><th style="padding:9px 12px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:2px solid var(--border2)">Metric</th><th style="padding:9px 12px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:2px solid var(--border2);text-align:right">Total</th></tr></thead><tbody>`;
+  trows.forEach(([s,r,v])=>{html+=`<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${sc[s]||'var(--text3)'};margin-right:6px"></span><span style="font-size:12px;color:var(--text2)">${s}</span></td><td style="padding:8px 12px">${r}</td><td style="padding:8px 12px;text-align:right;font-weight:700;font-family:'DM Mono',monospace">${fmt(v)}</td></tr>`;});
+  document.getElementById('sum-tbl').innerHTML=html+'</tbody>';
+  document.getElementById('sum-skeleton').style.display='none';
+  document.getElementById('sum-content').style.display='block';
+}
+
+
+const SHEET_ID = '1N2lrlaLkU10_7z-1-rGJKqVdeHPeeIVjOpn5njvLLtc';
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0';
+
+function parseCSV(text){
+  const rows=[];let row=[],cell='',inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){inQ=false;}else{cell+=c;}}
+    else if(c==='"'){inQ=true;}
+    else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v!=''))rows.push(row);row=[];cell='';}
+    else{cell+=c;}
+  }
+  if(row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+
+function calcSummary(data, H) {
+  let returned=0,received=0,inTransit=0,customer=0,partner=0,
+      src3pl=0,srcNqt=0,srcRa=0,srcPartner=0,
+      goodDevices=0,defective=0,rmaCompleted=0,rmaPending=0,
+      totalRMA=0,goodRMA=0,defectiveRMA=0,rmaPendingVendor=0,
+      grnGood=0,grnRejected=0,disposed=0,pendingDisposal=0,readyToShip=0,
+      notSentToVendor=0,sentToVendor=0,notReceivedFromVendor=0;
+  data.forEach(r=>{
+    returned++;
+    const whd=r[H['Date of WH Receiving']];
+    const srcL=String(r[H['Where is the pickup from']]||'').trim().toLowerCase();
+    const grn=String(r[H['Return GRN Remark']]||'').trim().toLowerCase();
+    const rma=String(r[H['RMA Received Status']]||'').trim().toLowerCase();
+    const rmaG=String(r[H['RMA GRN Remark']]||'').trim().toLowerCase();
+    const fin=String(r[H['Final Status']]||'').trim().toLowerCase();
+    const prt=String(r[H['Purchase RTN Doc No.']]||'').trim();
+    if(whd&&String(whd).trim())received++;else inTransit++;
+    if(srcL.includes('3pl')){src3pl++;customer++;}
+    else if(srcL.includes('nqt')){srcNqt++;customer++;}
+    else if(srcL.includes('customer-ra')){srcRa++;customer++;}
+    else if(srcL.includes('partner')||srcL.includes('lco')){srcPartner++;partner++;}
+    else customer++;
+    if(grn==='good')goodDevices++;
+    else if(grn==='rejected'){
+      defective++;totalRMA++;
+      if(!prt)notSentToVendor++;
+      else{sentToVendor++;const rcvd=rma.includes('received')||rma.includes('complet')||rma.includes('done');if(!rcvd||rma.includes('pending')||rma==='')notReceivedFromVendor++;}
+      if(rma.includes('complet')||rma.includes('received')||rma.includes('done'))rmaCompleted++;else rmaPending++;
+      if(rmaG.includes('good')||rmaG.includes('ready'))goodRMA++;
+      else if(rmaG.includes('reject')||rmaG.includes('defect'))defectiveRMA++;
+      else if(!rmaG)rmaPendingVendor++;
+    }
+    if(rmaG.includes('good')||rmaG.includes('ready'))grnGood++;
+    else if(rmaG.includes('reject'))grnRejected++;
+    if(fin==='ready to ship')readyToShip++;
+    else if(fin==='to be disposed off')pendingDisposal++;
+    else if(fin==='disposed off')disposed++;
+  });
+  return{returned,received,inTransit,customer,partner,src3pl,srcNqt,srcRa,srcPartner,srcOther:0,
+    goodDevices,defective,rmaCompleted,rmaPending,totalRMA,goodRMA,defectiveRMA,rmaPendingVendor,
+    grnGood,grnRejected,disposed,pendingDisposal,readyToShip,notSentToVendor,sentToVendor,notReceivedFromVendor};
+}
+
+async function loadFromSheet(){
+  const res=await fetch(SHEET_CSV);
+  if(!res.ok)throw new Error('Sheet fetch failed');
+  const csv=await res.text();
+  const rows=parseCSV(csv);
+  if(rows.length<2)throw new Error('No data');
+  const headers=rows[0];
+  const H={};headers.forEach((h,i)=>{if(h)H[h.trim()]=i;});
+  const all=rows.slice(1).filter(r=>r[H['Device Id']]&&String(r[H['Device Id']]).trim());
+  const ont=all.filter(r=>String(r[H['Type of Device']]||'').trim().toLowerCase()==='ont');
+  const router=all.filter(r=>String(r[H['Type of Device']]||'').trim().toLowerCase().includes('router'));
+  return{all:calcSummary(all,H),ont:calcSummary(ont,H),router:calcSummary(router,H)};
+}
+
+
+const SHEET_ID = '1N2lrlaLkU10_7z-1-rGJKqVdeHPeeIVjOpn5njvLLtc';
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0';
+
+function parseCSV(text){
+  const rows=[];let row=[],cell='',inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){inQ=false;}else{cell+=c;}}
+    else if(c==='"'){inQ=true;}
+    else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v!=''))rows.push(row);row=[];cell='';}
+    else{cell+=c;}
+  }
+  if(row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+
+function calcSummary(data, H) {
+  let returned=0,received=0,inTransit=0,customer=0,partner=0,
+      src3pl=0,srcNqt=0,srcRa=0,srcPartner=0,
+      goodDevices=0,defective=0,rmaCompleted=0,rmaPending=0,
+      totalRMA=0,goodRMA=0,defectiveRMA=0,rmaPendingVendor=0,
+      grnGood=0,grnRejected=0,disposed=0,pendingDisposal=0,readyToShip=0,
+      notSentToVendor=0,sentToVendor=0,notReceivedFromVendor=0;
+  data.forEach(r=>{
+    returned++;
+    const whd=r[H['Date of WH Receiving']];
+    const srcL=String(r[H['Where is the pickup from']]||'').trim().toLowerCase();
+    const grn=String(r[H['Return GRN Remark']]||'').trim().toLowerCase();
+    const rma=String(r[H['RMA Received Status']]||'').trim().toLowerCase();
+    const rmaG=String(r[H['RMA GRN Remark']]||'').trim().toLowerCase();
+    const fin=String(r[H['Final Status']]||'').trim().toLowerCase();
+    const prt=String(r[H['Purchase RTN Doc No.']]||'').trim();
+    if(whd&&String(whd).trim())received++;else inTransit++;
+    if(srcL.includes('3pl')){src3pl++;customer++;}
+    else if(srcL.includes('nqt')){srcNqt++;customer++;}
+    else if(srcL.includes('customer-ra')){srcRa++;customer++;}
+    else if(srcL.includes('partner')||srcL.includes('lco')){srcPartner++;partner++;}
+    else customer++;
+    if(grn==='good')goodDevices++;
+    else if(grn==='rejected'){
+      defective++;totalRMA++;
+      if(!prt)notSentToVendor++;
+      else{sentToVendor++;const rcvd=rma.includes('received')||rma.includes('complet')||rma.includes('done');if(!rcvd||rma.includes('pending')||rma==='')notReceivedFromVendor++;}
+      if(rma.includes('complet')||rma.includes('received')||rma.includes('done'))rmaCompleted++;else rmaPending++;
+      if(rmaG.includes('good')||rmaG.includes('ready'))goodRMA++;
+      else if(rmaG.includes('reject')||rmaG.includes('defect'))defectiveRMA++;
+      else if(!rmaG)rmaPendingVendor++;
+    }
+    if(rmaG.includes('good')||rmaG.includes('ready'))grnGood++;
+    else if(rmaG.includes('reject'))grnRejected++;
+    if(fin==='ready to ship')readyToShip++;
+    else if(fin==='to be disposed off')pendingDisposal++;
+    else if(fin==='disposed off')disposed++;
+  });
+  return{returned,received,inTransit,customer,partner,src3pl,srcNqt,srcRa,srcPartner,srcOther:0,
+    goodDevices,defective,rmaCompleted,rmaPending,totalRMA,goodRMA,defectiveRMA,rmaPendingVendor,
+    grnGood,grnRejected,disposed,pendingDisposal,readyToShip,notSentToVendor,sentToVendor,notReceivedFromVendor};
+}
+
+async function loadFromSheet(){
+  const res=await fetch(SHEET_CSV);
+  if(!res.ok)throw new Error('Sheet fetch failed');
+  const csv=await res.text();
+  const rows=parseCSV(csv);
+  if(rows.length<2)throw new Error('No data');
+  const headers=rows[0];
+  const H={};headers.forEach((h,i)=>{if(h)H[h.trim()]=i;});
+  const all=rows.slice(1).filter(r=>r[H['Device Id']]&&String(r[H['Device Id']]).trim());
+  const ont=all.filter(r=>String(r[H['Type of Device']]||'').trim().toLowerCase()==='ont');
+  const router=all.filter(r=>String(r[H['Type of Device']]||'').trim().toLowerCase().includes('router'));
+  return{all:calcSummary(all,H),ont:calcSummary(ont,H),router:calcSummary(router,H)};
+}
+
+async function loadSummary(){
+  const dot=document.getElementById('dot'),lbl=document.getElementById('live-lbl');
+  dot.className='dot loading';lbl.textContent='Fetching...';
+  document.getElementById('cache-lbl').textContent='⚡ Loading...';
+  document.getElementById('sum-err').style.display='none';
+  try{
+    const json=await loadFromSheet();
+    if(!json||!json.all)throw new Error('No data');
+    sumData=json;
+    dot.className='dot ok';lbl.textContent='Live';
+    document.getElementById('cache-lbl').textContent='🔴 Live';
+    document.getElementById('sum-footer').textContent='Last updated: '+new Date().toLocaleString('en-IN');
+    renderSummary(sumData[curView]);
+  }catch(e){
+    dot.className='dot err';lbl.textContent='Error';
+    document.getElementById('cache-lbl').textContent='⚠ Error';
+    const eb=document.getElementById('sum-err');eb.style.display='block';eb.innerHTML='⚠ '+e.message;
+    document.getElementById('sum-skeleton').style.display='none';
+  }
+}
+
+function setView(v){
+  curView=v;
+  ['all','ont','router'].forEach(x=>document.getElementById('btn-'+x).className='tbtn'+(x===v?' active':''));
+  if(sumData[v])renderSummary(sumData[v]);
+}
+
+// ── RAW DATA ──
+async function loadRawData(){
+  document.getElementById('raw-spinner').style.display='block';
+  document.getElementById('raw-status').textContent='Loading...';
+  try{
+    const res=await fetch(API+'?api=raw');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    dynHeaders=json.headers||[];
+    allRawData=json.rows.map(r=>{const o={};dynHeaders.forEach((h,i)=>o[h]=r[i]||'');return o;});
+    filteredData=[...allRawData];curPage=1;
+    document.getElementById('raw-spinner').style.display='none';
+    renderRawTable();
+    document.getElementById('raw-footer').textContent='Loaded: '+new Date().toLocaleString('en-IN')+' · '+allRawData.length.toLocaleString('en-IN')+' rows';
+  }catch(e){
+    document.getElementById('raw-spinner').style.display='none';
+    document.getElementById('raw-status').innerHTML='<span style="color:var(--red)">⚠ '+e.message+'</span>';
+  }
+}
+
+function filterRaw(){
+  const q=document.getElementById('rawSearch').value.toLowerCase();
+  const type=document.getElementById('typeFilter').value.toLowerCase();
+  const grn=document.getElementById('grnFilter').value.toLowerCase();
+  filteredData=allRawData.filter(r=>{
+    const mQ=!q||Object.values(r).some(v=>String(v).toLowerCase().includes(q));
+    const mT=!type||String(r['Type of Device']||'').toLowerCase().includes(type);
+    const mG=!grn||String(r['Return GRN Remark']||'').toLowerCase()===grn;
+    return mQ&&mT&&mG;
+  });
+  curPage=1;renderRawTable();
+}
+
+function mkBadgeRaw(h,v){
+  const vs=String(v).toLowerCase();
+  if(h==='Return GRN Remark'){if(vs==='good')return `<span class="badge b-good">Good</span>`;if(vs==='rejected')return `<span class="badge b-bad">Rejected</span>`;}
+  if(h==='RMA Received Status'&&vs){if(vs.includes('complet')||vs.includes('done'))return `<span class="badge b-done">${v}</span>`;if(vs.includes('pending'))return `<span class="badge b-pending">${v}</span>`;}
+  if(h==='Final Status'&&vs){if(vs==='good'||vs.includes('ready'))return `<span class="badge b-good">${v}</span>`;if(vs.includes('reject'))return `<span class="badge b-bad">${v}</span>`;}
+  return v||'';
+}
+
+function renderRawTable(){
+  const start=(curPage-1)*PAGE_SIZE,end=Math.min(start+PAGE_SIZE,filteredData.length);
+  document.getElementById('raw-status').textContent=filteredData.length.toLocaleString('en-IN')+' records';
+  document.getElementById('raw-head').innerHTML=dynHeaders.map(h=>`<th>${h}</th>`).join('');
+  document.getElementById('raw-body').innerHTML=filteredData.slice(start,end).map(r=>`<tr>${dynHeaders.map(h=>`<td>${mkBadgeRaw(h,r[h]||'')}</td>`).join('')}</tr>`).join('');
+  const total=Math.ceil(filteredData.length/PAGE_SIZE);
+  let pg=`<div class="pg-info">Page ${curPage} of ${total} · ${filteredData.length.toLocaleString()} records</div><div class="pg-btns">`;
+  pg+=`<button class="pg-btn" onclick="goPage(${curPage-1})" ${curPage===1?'disabled':''}>← Prev</button>`;
+  for(let i=Math.max(1,curPage-2);i<=Math.min(total,curPage+2);i++)pg+=`<button class="pg-btn ${i===curPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  pg+=`<button class="pg-btn" onclick="goPage(${curPage+1})" ${curPage===total?'disabled':''}>Next →</button></div>`;
+  document.getElementById('raw-pagination').innerHTML=pg;
+}
+
+function goPage(p){
+  const total=Math.ceil(filteredData.length/PAGE_SIZE);
+  if(p<1||p>total)return;curPage=p;renderRawTable();
+  document.querySelector('.tbl-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function downloadCSV(){
+  const data=filteredData.length?filteredData:allRawData;
+  if(!data.length){alert('Please load Raw Data first');return;}
+  const rows=[dynHeaders.join(','),...data.map(r=>dynHeaders.map(h=>{const v=String(r[h]||'').replace(/"/g,'""');return v.includes(',')||v.includes('"')?`"${v}"`:v;}).join(','))];
+  const blob=new Blob([rows.join('\\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='wiom_devices_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+// ── MAC SEARCH ──
+let macTimer=null;
+function onMacSearch(val){
+  clearTimeout(macTimer);
+  document.getElementById('mac-status').textContent='';
+  document.getElementById('mac-csv-btn').style.display='none';
+  if(!val||val.length<2){showMacEmpty();return;}
+  macTimer=setTimeout(()=>doMacSearch(val),400);
+}
+
+function showMacEmpty(){
+  document.getElementById('mac-results').innerHTML=`<div class="empty"><div class="empty-icon">🔍</div><div style="font-weight:600;font-size:15px;margin-bottom:4px">Search by MAC / Device ID</div><div style="font-size:13px">Enter GX number, MAC ID or Serial number</div></div>`;
+}
+
+function fmtDate(v){if(!v||v==='')return '–';try{const d=new Date(v);return isNaN(d)?v:d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return v;}}
+function mkBadge(val){
+  if(!val||val===''||val==='–')return '<span class="badge b-default">–</span>';
+  const v=String(val).toLowerCase().trim();
+  if(v==='good'||v==='ready to ship')return `<span class="badge b-good">${val}</span>`;
+  if(v==='rejected'||v.includes('defect')||v.includes('damage'))return `<span class="badge b-bad">${val}</span>`;
+  if(v==='to be disposed off')return `<span class="badge b-pending">${val}</span>`;
+  if(v==='disposed off')return `<span class="badge b-default" style="background:#e5e7eb;color:#374151">${val}</span>`;
+  if(v.includes('pending')||v==='rma pending')return `<span class="badge b-pending">${val}</span>`;
+  if(v.includes('complet')||v.includes('done')||v.includes('received'))return `<span class="badge b-done">${val}</span>`;
+  return `<span class="badge b-default">${val}</span>`;
+}
+
+function renderMacCard(d){
+  const tc=String(d.type||'').toLowerCase()==='ont'?'#e8f0fc':'#f0f9f3';
+  const tc2=String(d.type||'').toLowerCase()==='ont'?'#2878e0':'#28964f';
+  const grnL=String(d.grnRemark||'').toLowerCase();
+  const isGood=grnL==='good', isRej=grnL==='rejected';
+
+  // Journey steps — Final step based on effective final
+  const finL=String(d.finalStatus||'').toLowerCase();
+  const finOk=!!d.finalStatus && !finL.includes('pending');
+  const finFail=finL.includes('reject')||finL.includes('defect');
+  const steps=[
+    {l:'Pickup',  ok:!!d.pickupDate},
+    {l:'WH Rcvd', ok:!!d.whDate},
+    {l:'GRN',     ok:isGood||isRej, fail:false},
+    {l:'RMA',     ok:isRej&&!!d.rmaStatus, fail:isRej&&String(d.rmaStatus||'').toLowerCase().includes('reject'), skip:isGood},
+    {l:'Final',   ok:finOk, fail:finFail}
+  ];
+  const stepsH=steps.map((s,i)=>{
+    if(s.skip) return `<div style="flex:1;text-align:center;opacity:.3"><div style="width:24px;height:24px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--pk5);color:var(--text3);border:2px solid var(--border2)">–</div><div style="font-size:10px;color:var(--text2)">${s.l}</div></div>`;
+    const st=s.fail?'background:#fde8e8;color:#c53030;border:2px solid #fbb':s.ok?'background:#dcfce7;color:#166534;border:2px solid #86efac':'background:var(--pk5);color:var(--text3);border:2px solid var(--border2)';
+    return `<div style="flex:1;text-align:center"><div style="width:24px;height:24px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;${st}">${s.fail?'✕':s.ok?'✓':i+1}</div><div style="font-size:10px;color:var(--text2)">${s.l}</div></div>`;
+  }).join('');
+
+  // Final status highlight box
+  const finalBg = (isGood || finL==='ready to ship')     ? '#dcfce7'
+    : (finFail || finL==='rejected')                      ? '#fee2e2'
+    : finL==='to be disposed off'                         ? '#fef3c7'
+    : finL==='disposed off'                               ? '#f3f4f6'
+    : finL === ''                                         ? 'var(--pk5)'
+    : 'var(--pk5)';
+  const finalClr = (isGood || finL==='ready to ship')     ? '#166534'
+    : (finFail || finL==='rejected')                      ? '#991b1b'
+    : finL==='to be disposed off'                         ? '#92400e'
+    : finL==='disposed off'                               ? '#374151'
+    : 'var(--text2)';
+  const finalLabel = d.finalStatus || (isGood ? 'Good' : '–');
+  const finalNote=isGood?'GRN Good → Final ✓':isRej?'GRN Rejected → RMA Final':'';
+
+  // Info grid — show reject reasons
+  const infoFields=[
+    ['Source',d.source],['City',d.city],['Transport',d.transport],
+    ['Pickup Date',fmtDate(d.pickupDate)],['WH Received',fmtDate(d.whDate)],['WH Remark',mkBadge(d.whRemark)],
+    ['GRN Status',mkBadge(d.grnRemark)],
+    ['GRN Reject Reason', d.grnRejectReason ? `<span style="color:#c53030;font-size:12px">${d.grnRejectReason}</span>` : '<span style="opacity:.4">–</span>'],
+    ['RMA Status', isRej?mkBadge(d.rmaStatus):'<span style="opacity:.4">–</span>'],
+    ['RMA GRN', isRej?mkBadge(d.rmaGrnRemark||''):'<span style="opacity:.4">–</span>'],
+    ['RMA Reject Reason', isRej&&d.rmaRejectReason ? `<span style="color:#c53030;font-size:12px">${d.rmaRejectReason}</span>` : '<span style="opacity:.4">–</span>'],
+    ['Sheet Final Status', d.origFinal ? mkBadge(d.origFinal) : '<span style="opacity:.4">–</span>'],
+  ];
+
+  return `<div class="device-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+      <div><div style="font-size:16px;font-weight:700;font-family:'DM Mono',monospace">${d.deviceId||'–'}</div>
+      <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px">${d.macId||''}${d.serial?' · '+d.serial:''}</div></div>
+      <span style="font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;background:${tc};color:${tc2}">${d.type||'–'}</span>
+    </div>
+
+    <!-- Final Status — prominent highlight -->
+    <div style="background:${finalBg};border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:${finalClr};text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px">Final Status</div>
+        <div style="font-size:15px;font-weight:700;color:${finalClr}">${finalLabel}</div>
+        ${d.origFinal && d.origFinal !== d.finalStatus && d.origFinal !== '' ? `<div style="font-size:11px;color:${finalClr};opacity:.8;margin-top:3px">📋 Sheet: ${d.origFinal}</div>` : ''}
+      </div>
+      ${finalNote?`<div style="font-size:11px;color:${finalClr};opacity:.7">${finalNote}</div>`:''}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem">
+      ${infoFields.map(([l,v])=>`<div style="padding:9px 12px;background:var(--pk5);border-radius:var(--r)"><div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">${l}</div><div style="font-size:13px;font-weight:600">${v||'–'}</div></div>`).join('')}
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:12px">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Device Journey</div>
+      <div style="display:flex;gap:4px">${stepsH}</div>
+    </div>
+  </div>`;
+}
+
+async function doMacSearch(q){
+  document.getElementById('mac-spinner').style.display='block';
+  document.getElementById('mac-results').innerHTML='';
+  try{
+    const res=await fetch(API+'?api=search&q='+encodeURIComponent(q));
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    document.getElementById('mac-spinner').style.display='none';
+    lastMacResults=json.results||[];
+    if(!lastMacResults.length){document.getElementById('mac-results').innerHTML=`<div class="empty"><div class="empty-icon">📭</div><div style="font-weight:600">No device found</div></div>`;return;}
+    document.getElementById('mac-status').textContent=json.total+' device(s) found'+(json.total>50?' · top 50':'');
+    document.getElementById('mac-csv-btn').style.display='block';
+    document.getElementById('mac-results').innerHTML=lastMacResults.map(renderMacCard).join('');
+    document.getElementById('mac-footer').textContent='Searched: '+new Date().toLocaleTimeString('en-IN');
+  }catch(e){
+    document.getElementById('mac-spinner').style.display='none';
+    document.getElementById('mac-results').innerHTML=`<div class="empty">⚠️ Error: ${e.message}</div>`;
+  }
+}
+
+function downloadMacCSV(){
+  if(!lastMacResults.length)return;
+  const keys=['deviceId','macId','serial','type','source','city','transport','pickupDate','whDate','whRemark','grnRemark','rmaStatus','finalStatus'];
+  const rows=[keys.join(','),...lastMacResults.map(r=>keys.map(k=>{const v=String(r[k]||'').replace(/"/g,'""');return v.includes(',')?'"'+v+'"':v;}).join(','))];
+  const blob=new Blob([rows.join('\\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='wiom_search_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+// Init
+const PRELOADED = "{}";
+showMacEmpty();
+try {
+  const pd = JSON.parse(PRELOADED);
+  if (pd && pd.all) {
+    sumData = pd;
+    document.getElementById('sum-skeleton').style.display='none';
+    document.getElementById('sum-content').style.display='block';
+    renderSummary(sumData['all']);
+    document.getElementById('dot').className='dot ok';
+    document.getElementById('live-lbl').textContent='Live';
+    document.getElementById('cache-lbl').textContent='🔴 Live';
+  }
+} catch(e) {}
+loadSummary();
+setInterval(loadSummary, 300000);
+</script>
+</body>
+</html>
